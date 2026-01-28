@@ -3,15 +3,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Simulador de Parcelamento Pontim</title>
+    <title>Simulador Pontim</title>
     <style>
         :root {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
         }
 
         body {
             margin: 0;
             background: #f6f6f6;
+            color: #333;
         }
 
         .wrap {
@@ -20,27 +21,40 @@
             padding: 16px;
         }
 
+        /* Logo na tela */
+        .header-logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .header-logo img {
+                max-height: 80px; /* Ajuste o tamanho da logo aqui */
+                max-width: 100%;
+            }
+
         .card {
             background: #fff;
             border-radius: 14px;
-            padding: 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
 
         h1 {
-            font-size: 20px;
-            margin: 0 0 12px;
+            font-size: 22px;
+            margin: 10px 0 20px;
+            text-align: center;
+            color: #005f73;
         }
 
         .grid {
             display: grid;
-            gap: 12px;
+            gap: 16px;
         }
 
         .row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: 16px;
         }
 
         @media (max-width: 560px) {
@@ -50,68 +64,84 @@
         }
 
         label {
-            font-size: 13px;
+            font-size: 14px;
+            font-weight: 600;
             color: #444;
             display: block;
-            margin: 0 0 6px;
+            margin-bottom: 6px;
         }
 
         input, select {
             width: 100%;
             padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
             font-size: 16px;
+            box-sizing: border-box;
         }
 
         .muted {
             font-size: 12px;
-            color: #666;
-        }
-
-        .result {
-            background: #f2fbf5;
-            border: 1px solid #cfead8;
+            color: #777;
+            margin-top: 4px;
         }
 
         .kpi {
             display: flex;
             justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
+            align-items: center;
+            padding: 12px 16px;
             border-radius: 10px;
             background: #fafafa;
             border: 1px solid #eee;
         }
 
             .kpi strong {
-                font-size: 16px;
+                font-size: 18px;
+                color: #000;
+            }
+
+        .result {
+            background: #e0f2f1;
+            border-color: #b2dfdb;
+        }
+
+            .result strong {
+                color: #00695c;
             }
 
         .actions {
             display: flex;
             gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 12px;
+            margin-top: 20px;
         }
 
         button {
-            padding: 12px 14px;
+            flex: 1;
+            padding: 14px;
             border: 0;
-            border-radius: 10px;
+            border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
+            transition: 0.2s;
         }
 
         .primary {
-            background: #0b5;
+            background: #005f73;
             color: #fff;
         }
 
+            .primary:hover {
+                background: #0a9396;
+            }
+
         .ghost {
             background: #eee;
+            color: #555;
         }
-        /* ¡rea de impress„o */
+
+        /* √Årea de impress√£o */
         #printArea {
             display: none;
         }
@@ -132,23 +162,48 @@
 
             #printArea {
                 display: block;
+                font-family: 'Times New Roman', serif;
             }
 
-                #printArea .printCard {
-                    border: 1px solid #000;
-                    padding: 14px;
-                    border-radius: 10px;
+            .print-header {
+                text-align: center;
+                margin-bottom: 30px;
+                border-bottom: 2px solid #000;
+                padding-bottom: 20px;
+            }
+
+                .print-header img {
+                    max-height: 100px;
                 }
 
-                #printArea h2 {
-                    margin: 0 0 10px;
-                    font-size: 18px;
-                }
+            .print-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 10px;
+                font-size: 14pt;
+            }
 
-                #printArea p {
-                    margin: 6px 0;
-                    font-size: 14px;
-                }
+            .print-total {
+                font-weight: bold;
+                font-size: 16pt;
+                margin-top: 15px;
+                border-top: 1px solid #ccc;
+                padding-top: 10px;
+            }
+
+            .signatures {
+                margin-top: 80px;
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .sig-line {
+                width: 45%;
+                border-top: 1px solid #000;
+                text-align: center;
+                padding-top: 10px;
+                font-size: 12pt;
+            }
         }
     </style>
 </head>
@@ -156,158 +211,191 @@
 <body>
     <div class="wrap">
         <div class="card noPrint">
-            <h1>Simulador de Parcelamento Pontim</h1>
+
+            <div class="header-logo">
+                <img src="logo.png" alt="Logo Cl√≠nica Pontim" onerror="this.style.display='none'">
+            </div>
+
+            <h1>Simulador Pontim</h1>
 
             <div class="grid">
+                <div>
+                    <label>Nome do Paciente</label>
+                    <input id="nomePaciente" type="text" placeholder="Digite o nome completo..." />
+                </div>
+
                 <div class="row">
                     <div>
-                        <label>Valor total (R$)</label>
-                        <input id="valorTotal" inputmode="decimal" placeholder="Ex: 3500,00" />
-                        <div class="muted">Digite com vÌrgula ou ponto.</div>
+                        <label>Valor Total (R$)</label>
+                        <input id="valorTotal" inputmode="decimal" placeholder="0,00" />
                     </div>
-
                     <div>
-                        <label>Valor ‡ vista / entrada (PIX, dinheiro, transf.) (R$)</label>
-                        <input id="valorEntrada" inputmode="decimal" placeholder="Ex: 1000,00" />
+                        <label>Valor Entrada (R$)</label>
+                        <input id="valorEntrada" inputmode="decimal" placeholder="0,00" />
                     </div>
                 </div>
 
                 <div class="row">
                     <div>
-                        <label>Aplicar desconto de 5% sobre o valor pago ‡ vista?</label>
+                        <label>Desconto 5% (Entrada)?</label>
                         <select id="aplicaDesconto">
-                            <option value="nao" selected>N„o</option>
-                            <option value="sim">Sim (5% do valor ‡ vista)</option>
+                            <option value="nao">N√£o</option>
+                            <option value="sim">Sim</option>
                         </select>
-                        <div class="muted">Desconto = 5% do valor da entrada (se marcado).</div>
                     </div>
-
                     <div>
-                        <label>N˙mero de parcelas</label>
-                        <input id="numParcelas" type="number" min="1" step="1" placeholder="Ex: 10" />
+                        <label>N¬∫ Parcelas</label>
+                        <input id="numParcelas" type="number" min="1" placeholder="1" />
                     </div>
                 </div>
 
                 <div class="kpi">
-                    <span>Desconto ‡ vista</span>
+                    <span>Desconto Aplicado</span>
                     <strong id="descontoLabel">R$ 0,00</strong>
                 </div>
 
                 <div class="kpi result">
-                    <span>Valor restante</span>
+                    <span>Saldo a Parcelar</span>
                     <strong id="restanteLabel">R$ 0,00</strong>
                 </div>
 
                 <div class="kpi result">
-                    <span>Valor da parcela</span>
+                    <span>Valor da Parcela</span>
                     <strong id="parcelaLabel">R$ 0,00</strong>
                 </div>
 
                 <div class="actions">
-                    <button class="primary" id="btnImprimir">Imprimir / Salvar PDF</button>
+                    <button class="primary" id="btnImprimir">üìÑ Gerar Or√ßamento / PDF</button>
                     <button class="ghost" id="btnLimpar">Limpar</button>
-                </div>
-
-                <div class="muted">
-                    No celular, ao clicar em ìImprimirî, escolha ìSalvar como PDFî.
                 </div>
             </div>
         </div>
 
-        <!-- ¡rea que aparece apenas na impress„o -->
         <div id="printArea">
-            <div class="printCard">
-                <h2>Simulador de Parcelamento Pontim</h2>
-                <p><strong>Valor total:</strong> <span id="p_total"></span></p>
-                <p><strong>Entrada (‡ vista):</strong> <span id="p_entrada"></span></p>
-                <p><strong>Desconto ‡ vista:</strong> <span id="p_desconto"></span></p>
-                <p><strong>Valor restante:</strong> <span id="p_restante"></span></p>
-                <p><strong>N˙mero de parcelas:</strong> <span id="p_nparcelas"></span></p>
-                <p><strong>Valor de cada parcela:</strong> <span id="p_parcela"></span></p>
-                <hr />
-                <p><strong>Paciente:</strong> ________________________________</p>
-                <p><strong>CPF:</strong> ____________________</p>
-                <p><strong>Data:</strong> ____/____/______</p>
-                <p><strong>Assinatura:</strong> ________________________________</p>
+            <div class="print-header">
+                <img src="logo.png" alt="Cl√≠nica Pontim" onerror="this.style.display='none'">
+                <h2>Or√ßamento de Tratamento Odontol√≥gico</h2>
+                <p>Data de emiss√£o: <span id="p_data"></span></p>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <p><strong>Paciente:</strong> <span id="p_paciente"></span></p>
+            </div>
+
+            <div class="print-content">
+                <div class="print-row">
+                    <span>Valor Total do Tratamento:</span>
+                    <span id="p_total">R$ 0,00</span>
+                </div>
+                <div class="print-row">
+                    <span>Valor da Entrada:</span>
+                    <span id="p_entrada">R$ 0,00</span>
+                </div>
+                <div class="print-row">
+                    <span>Desconto (sobre entrada):</span>
+                    <span id="p_desconto">R$ 0,00</span>
+                </div>
+
+                <div class="print-row print-total">
+                    <span>Saldo Restante:</span>
+                    <span id="p_restante">R$ 0,00</span>
+                </div>
+                <div class="print-row" style="font-weight: bold;">
+                    <span>Condi√ß√£o de Pagamento:</span>
+                    <span id="p_parcelas_txt">1x de R$ 0,00</span>
+                </div>
+            </div>
+
+            <div class="signatures">
+                <div class="sig-line">
+                    <span id="sig_paciente">Paciente</span><br>
+                    (Assinatura)
+                </div>
+                <div class="sig-line">
+                    Respons√°vel Cl√≠nica Pontim<br>
+                    (Assinatura)
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-  function parseBRL(value) {
-    if (!value) return 0;
-    // remove espaÁos e "R$"
-    let v = value.toString().replace(/\s/g,'').replace('R$','');
-    // troca ponto de milhar e vÌrgula decimal
-    // aceita "1.234,56" ou "1234,56" ou "1234.56"
-    if (v.includes(',') && v.includes('.')) {
-      v = v.replace(/\./g,'').replace(',', '.');
-    } else {
-      v = v.replace(',', '.');
-    }
-    const n = Number(v);
-    return isNaN(n) ? 0 : n;
-  }
+        function parseBRL(value) {
+            if (!value) return 0;
+            let v = value.toString().replace(/\s/g, '').replace('R$', '');
+            if (v.includes(',') && v.includes('.')) {
+                v = v.replace(/\./g, '').replace(',', '.');
+            } else {
+                v = v.replace(',', '.');
+            }
+            const n = Number(v);
+            return isNaN(n) ? 0 : n;
+        }
 
-  function formatBRL(n) {
-    return n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-  }
+        function formatBRL(n) {
+            return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
 
-  const elTotal = document.getElementById('valorTotal');
-  const elEntrada = document.getElementById('valorEntrada');
-  const elDesconto = document.getElementById('aplicaDesconto');
-  const elParcelas = document.getElementById('numParcelas');
+        // Elementos
+        const elTotal = document.getElementById('valorTotal');
+        const elEntrada = document.getElementById('valorEntrada');
+        const elDesconto = document.getElementById('aplicaDesconto');
+        const elParcelas = document.getElementById('numParcelas');
+        const elNome = document.getElementById('nomePaciente');
 
-  const descontoLabel = document.getElementById('descontoLabel');
-  const restanteLabel = document.getElementById('restanteLabel');
-  const parcelaLabel = document.getElementById('parcelaLabel');
+        function calcular() {
+            const total = parseBRL(elTotal.value);
+            const entrada = parseBRL(elEntrada.value);
+            const aplicar = elDesconto.value === 'sim';
+            const nParcelas = Math.max(1, Number(elParcelas.value || 1));
 
-  function calcular() {
-    const total = parseBRL(elTotal.value);
-    const entrada = parseBRL(elEntrada.value);
-    const aplicar = elDesconto.value === 'sim';
-    const nParcelas = Math.max(0, Number(elParcelas.value || 0));
+            const desconto = aplicar ? (entrada * 0.05) : 0;
+            let restante = total - entrada - desconto;
+            if (restante < 0) restante = 0;
 
-    const desconto = aplicar ? (entrada * 0.05) : 0;
+            let parcela = restante / nParcelas;
 
-    let restante = total - entrada - desconto;
-    if (restante < 0) restante = 0;
+            // Atualiza tela
+            document.getElementById('descontoLabel').innerText = formatBRL(desconto);
+            document.getElementById('restanteLabel').innerText = formatBRL(restante);
+            document.getElementById('parcelaLabel').innerText = `${nParcelas}x ${formatBRL(parcela)}`;
 
-    let parcela = 0;
-    if (nParcelas > 0) parcela = restante / nParcelas;
+            // Atualiza Impress√£o
+            document.getElementById('p_paciente').innerText = elNome.value.toUpperCase() || "____________________________________";
+            document.getElementById('sig_paciente').innerText = elNome.value || "Paciente";
 
-    descontoLabel.textContent = formatBRL(desconto);
-    restanteLabel.textContent = formatBRL(restante);
-    parcelaLabel.textContent = nParcelas > 0 ? formatBRL(parcela) : formatBRL(0);
+            // Data Autom√°tica
+            document.getElementById('p_data').innerText = new Date().toLocaleDateString('pt-BR');
 
-    // preenche impress„o
-    document.getElementById('p_total').textContent = formatBRL(total);
-    document.getElementById('p_entrada').textContent = formatBRL(entrada);
-    document.getElementById('p_desconto').textContent = formatBRL(desconto);
-    document.getElementById('p_restante').textContent = formatBRL(restante);
-    document.getElementById('p_nparcelas').textContent = nParcelas || 0;
-    document.getElementById('p_parcela').textContent = nParcelas > 0 ? formatBRL(parcela) : formatBRL(0);
-  }
+            document.getElementById('p_total').innerText = formatBRL(total);
+            document.getElementById('p_entrada').innerText = formatBRL(entrada);
+            document.getElementById('p_desconto').innerText = formatBRL(desconto);
+            document.getElementById('p_restante').innerText = formatBRL(restante);
+            document.getElementById('p_parcelas_txt').innerText = `${nParcelas} parcelas de ${formatBRL(parcela)}`;
+        }
 
-  [elTotal, elEntrada, elDesconto, elParcelas].forEach(el => {
-    el.addEventListener('input', calcular);
-    el.addEventListener('change', calcular);
-  });
+        // Eventos
+        [elTotal, elEntrada, elDesconto, elParcelas, elNome].forEach(el => {
+            el.addEventListener('input', calcular);
+            el.addEventListener('change', calcular);
+        });
 
-  document.getElementById('btnImprimir').addEventListener('click', () => {
-    calcular();
-    window.print();
-  });
+        document.getElementById('btnImprimir').addEventListener('click', () => {
+            calcular(); // Garante atualiza√ß√£o antes de imprimir
+            window.print();
+        });
 
-  document.getElementById('btnLimpar').addEventListener('click', () => {
-    elTotal.value = '';
-    elEntrada.value = '';
-    elDesconto.value = 'nao';
-    elParcelas.value = '';
-    calcular();
-  });
+        document.getElementById('btnLimpar').addEventListener('click', () => {
+            elTotal.value = '';
+            elEntrada.value = '';
+            elDesconto.value = 'nao';
+            elParcelas.value = '';
+            elNome.value = '';
+            calcular();
+        });
 
-  calcular();
+        // Inicia
+        calcular();
     </script>
 </body>
 </html>
