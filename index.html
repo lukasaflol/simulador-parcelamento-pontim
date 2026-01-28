@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador de Parcelamento Pontim</title>
+    <style>
+        :root {
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f6f6f6;
+        }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0 0 12px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            font-size: 13px;
+            color: #444;
+            display: block;
+            margin: 0 0 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .muted {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .result {
+            background: #f2fbf5;
+            border: 1px solid #cfead8;
+        }
+
+        .kpi {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #fafafa;
+            border: 1px solid #eee;
+        }
+
+            .kpi strong {
+                font-size: 16px;
+            }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 12px 14px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #0b5;
+            color: #fff;
+        }
+
+        .ghost {
+            background: #eee;
+        }
+        /* Área de impressão */
+        #printArea {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .wrap {
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .noPrint {
+                display: none !important;
+            }
+
+            #printArea {
+                display: block;
+            }
+
+                #printArea .printCard {
+                    border: 1px solid #000;
+                    padding: 14px;
+                    border-radius: 10px;
+                }
+
+                #printArea h2 {
+                    margin: 0 0 10px;
+                    font-size: 18px;
+                }
+
+                #printArea p {
+                    margin: 6px 0;
+                    font-size: 14px;
+                }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="card noPrint">
+            <h1>Simulador de Parcelamento Pontim</h1>
+
+            <div class="grid">
+                <div class="row">
+                    <div>
+                        <label>Valor total (R$)</label>
+                        <input id="valorTotal" inputmode="decimal" placeholder="Ex: 3500,00" />
+                        <div class="muted">Digite com vírgula ou ponto.</div>
+                    </div>
+
+                    <div>
+                        <label>Valor à vista / entrada (PIX, dinheiro, transf.) (R$)</label>
+                        <input id="valorEntrada" inputmode="decimal" placeholder="Ex: 1000,00" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div>
+                        <label>Aplicar desconto de 5% sobre o valor pago à vista?</label>
+                        <select id="aplicaDesconto">
+                            <option value="nao" selected>Não</option>
+                            <option value="sim">Sim (5% do valor à vista)</option>
+                        </select>
+                        <div class="muted">Desconto = 5% do valor da entrada (se marcado).</div>
+                    </div>
+
+                    <div>
+                        <label>Número de parcelas</label>
+                        <input id="numParcelas" type="number" min="1" step="1" placeholder="Ex: 10" />
+                    </div>
+                </div>
+
+                <div class="kpi">
+                    <span>Desconto à vista</span>
+                    <strong id="descontoLabel">R$ 0,00</strong>
+                </div>
+
+                <div class="kpi result">
+                    <span>Valor restante</span>
+                    <strong id="restanteLabel">R$ 0,00</strong>
+                </div>
+
+                <div class="kpi result">
+                    <span>Valor da parcela</span>
+                    <strong id="parcelaLabel">R$ 0,00</strong>
+                </div>
+
+                <div class="actions">
+                    <button class="primary" id="btnImprimir">Imprimir / Salvar PDF</button>
+                    <button class="ghost" id="btnLimpar">Limpar</button>
+                </div>
+
+                <div class="muted">
+                    No celular, ao clicar em “Imprimir”, escolha “Salvar como PDF”.
+                </div>
+            </div>
+        </div>
+
+        <!-- Área que aparece apenas na impressão -->
+        <div id="printArea">
+            <div class="printCard">
+                <h2>Simulador de Parcelamento Pontim</h2>
+                <p><strong>Valor total:</strong> <span id="p_total"></span></p>
+                <p><strong>Entrada (à vista):</strong> <span id="p_entrada"></span></p>
+                <p><strong>Desconto à vista:</strong> <span id="p_desconto"></span></p>
+                <p><strong>Valor restante:</strong> <span id="p_restante"></span></p>
+                <p><strong>Número de parcelas:</strong> <span id="p_nparcelas"></span></p>
+                <p><strong>Valor de cada parcela:</strong> <span id="p_parcela"></span></p>
+                <hr />
+                <p><strong>Paciente:</strong> ________________________________</p>
+                <p><strong>CPF:</strong> ____________________</p>
+                <p><strong>Data:</strong> ____/____/______</p>
+                <p><strong>Assinatura:</strong> ________________________________</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+  function parseBRL(value) {
+    if (!value) return 0;
+    // remove espaços e "R$"
+    let v = value.toString().replace(/\s/g,'').replace('R$','');
+    // troca ponto de milhar e vírgula decimal
+    // aceita "1.234,56" ou "1234,56" ou "1234.56"
+    if (v.includes(',') && v.includes('.')) {
+      v = v.replace(/\./g,'').replace(',', '.');
+    } else {
+      v = v.replace(',', '.');
+    }
+    const n = Number(v);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatBRL(n) {
+    return n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  }
+
+  const elTotal = document.getElementById('valorTotal');
+  const elEntrada = document.getElementById('valorEntrada');
+  const elDesconto = document.getElementById('aplicaDesconto');
+  const elParcelas = document.getElementById('numParcelas');
+
+  const descontoLabel = document.getElementById('descontoLabel');
+  const restanteLabel = document.getElementById('restanteLabel');
+  const parcelaLabel = document.getElementById('parcelaLabel');
+
+  function calcular() {
+    const total = parseBRL(elTotal.value);
+    const entrada = parseBRL(elEntrada.value);
+    const aplicar = elDesconto.value === 'sim';
+    const nParcelas = Math.max(0, Number(elParcelas.value || 0));
+
+    const desconto = aplicar ? (entrada * 0.05) : 0;
+
+    let restante = total - entrada - desconto;
+    if (restante < 0) restante = 0;
+
+    let parcela = 0;
+    if (nParcelas > 0) parcela = restante / nParcelas;
+
+    descontoLabel.textContent = formatBRL(desconto);
+    restanteLabel.textContent = formatBRL(restante);
+    parcelaLabel.textContent = nParcelas > 0 ? formatBRL(parcela) : formatBRL(0);
+
+    // preenche impressão
+    document.getElementById('p_total').textContent = formatBRL(total);
+    document.getElementById('p_entrada').textContent = formatBRL(entrada);
+    document.getElementById('p_desconto').textContent = formatBRL(desconto);
+    document.getElementById('p_restante').textContent = formatBRL(restante);
+    document.getElementById('p_nparcelas').textContent = nParcelas || 0;
+    document.getElementById('p_parcela').textContent = nParcelas > 0 ? formatBRL(parcela) : formatBRL(0);
+  }
+
+  [elTotal, elEntrada, elDesconto, elParcelas].forEach(el => {
+    el.addEventListener('input', calcular);
+    el.addEventListener('change', calcular);
+  });
+
+  document.getElementById('btnImprimir').addEventListener('click', () => {
+    calcular();
+    window.print();
+  });
+
+  document.getElementById('btnLimpar').addEventListener('click', () => {
+    elTotal.value = '';
+    elEntrada.value = '';
+    elDesconto.value = 'nao';
+    elParcelas.value = '';
+    calcular();
+  });
+
+  calcular();
+    </script>
+</body>
+</html>
